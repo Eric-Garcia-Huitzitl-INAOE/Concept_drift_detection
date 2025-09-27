@@ -260,4 +260,96 @@ for cluster, window_indices in clusters_dict.items():
 # Promedio de todas las métricas
 metrics_array = np.array(metrics_list)
 avg_metrics = metrics_array.mean(axis=0)
+
 print("Promedio Accuracy, Precision, Recall, F1-score, FAR:", avg_metrics)
+
+
+
+
+
+"""
+import seaborn as sns
+import numpy as np
+
+# Aquí 'window_indices' son los índices reales de tus ventanas: [0, 1, 2, ..., num_windows-1]
+window_indices = list(range(num_windows))
+data_2d = np.array(rho_values).reshape(-1, 1)  # valores de Spearman para el eje X
+
+sns.set(style="whitegrid", context="notebook")
+plt.figure(figsize=(12, 3))
+
+scatter = plt.scatter(
+    data_2d, 
+    [0]*len(data_2d), 
+    c=y_pred_cluster, 
+    cmap='tab10', 
+    s=200, 
+    edgecolors='k', 
+    alpha=0.9
+)
+
+# Agrupar ventanas por cluster
+clusters_dict = {}
+for idx, label in zip(window_indices, y_pred_cluster):
+    clusters_dict.setdefault(label, []).append(idx)
+
+# Leyenda personalizada
+handles = []
+labels = []
+colors = scatter.cmap(scatter.norm(list(clusters_dict.keys())))
+
+for (cluster, idxs), color in zip(clusters_dict.items(), colors):
+    handles.append(plt.Line2D([0], [0], marker='o', color='w',
+                              markerfacecolor=color, markeredgecolor='k',
+                              markersize=10))
+    labels.append(f"Cluster {cluster}: windows {','.join(map(str, idxs))}")
+
+plt.legend(handles, labels, bbox_to_anchor=(1.05, 1), loc='upper left', fontsize=9)
+
+plt.yticks([])
+plt.xlabel('Spearman Correlation Coefficient', fontsize=12)
+plt.title('DBSCAN Clustering of Windows', fontsize=14, weight='bold')
+plt.grid(True, axis='x', linestyle='--', alpha=0.6)
+plt.gca().set_facecolor('white')
+plt.gcf().patch.set_facecolor('white')
+plt.tight_layout()
+plt.show()
+
+
+plt.tight_layout()  # Ajusta márgenes
+plt.savefig("dbscan_clusters.eps", format='eps', dpi=300)
+plt.show()  # Muestra la figura
+
+
+
+
+rf_model = DecisionTreeClassifier(criterion="entropy", max_depth=10000, random_state=42)
+rf_model.fit(x_windows[window_to_evaluate], y_windows[window_to_evaluate])
+
+
+accuracies_new=[]
+
+
+
+for i in range(30000):
+    fila = x_train_loaded[30000+i].reshape(1, -1)
+    y_pred = rf_model.predict(fila)
+    acc = accuracy_score(np.array([y_train_loaded[30000+i]]), y_pred)
+    accuracies_new.append(acc)
+
+plt.figure(figsize=(10, 4))
+plt.plot(accuracies_new, color='blue', lw=1)
+plt.xlabel('Iteración')
+plt.ylabel('Accuracy')
+plt.title('Accuracy of the Model Evaluated on 30,000-Instance Windows')
+plt.grid(True)
+plt.show()
+
+
+print("Precision Final: ", y_pred)
+
+"""
+
+
+
+
